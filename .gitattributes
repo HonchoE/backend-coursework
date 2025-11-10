@@ -1,0 +1,12 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Force specific files to be treated as text
+*.js text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+
+# Force binary files to be left as-is
+*.jpg binary
+*.png binary
+*.gif binary
