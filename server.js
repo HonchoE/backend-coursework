@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const { MongoClient, ObjectId } = require('mongodb');
 const path = require('path');
@@ -13,6 +14,7 @@ const DB_NAME = 'afterschool';
 // Middleware
 app.use(cors());
 app.use(express.json());
+app.use('/images', express.static(path.join(__dirname, 'images')));
 app.use(express.static('public'));
 
 // Logger middleware
@@ -31,50 +33,10 @@ async function connectDB() {
         await client.connect();
         db = client.db(DB_NAME);
         console.log('Connected to MongoDB Atlas');
-        
-        // Initialize collections if they don't exist
-        await initializeCollections();
+        console.log('NOTE: Run "node seed.js" to populate the database with lessons');
     } catch (error) {
         console.error('MongoDB connection error:', error);
         process.exit(1);
-    }
-}
-
-// Initialize collections with sample data
-async function initializeCollections() {
-    try {
-        const lessonsCollection = db.collection('lessons');
-        const count = await lessonsCollection.countDocuments();
-        
-        // Only insert sample data if collection is empty
-        if (count === 0) {
-            const sampleLessons = [
-                { subject: 'Mathematics', location: 'London', price: 50, spaces: 5, icon: 'fas fa-calculator' },
-                { subject: 'English', location: 'Manchester', price: 45, spaces: 5, icon: 'fas fa-book' },
-                { subject: 'Science', location: 'Birmingham', price: 55, spaces: 5, icon: 'fas fa-flask' },
-                { subject: 'Art', location: 'London', price: 40, spaces: 5, icon: 'fas fa-palette' },
-                { subject: 'Music', location: 'Liverpool', price: 60, spaces: 5, icon: 'fas fa-music' },
-                { subject: 'Sports', location: 'Leeds', price: 35, spaces: 5, icon: 'fas fa-futbol' },
-                { subject: 'Drama', location: 'London', price: 50, spaces: 5, icon: 'fas fa-theater-masks' },
-                { subject: 'Dance', location: 'Manchester', price: 45, spaces: 5, icon: 'fas fa-person-dancing' },
-                { subject: 'Coding', location: 'Birmingham', price: 70, spaces: 5, icon: 'fas fa-code' },
-                { subject: 'Chess', location: 'London', price: 30, spaces: 5, icon: 'fas fa-chess' },
-                { subject: 'Photography', location: 'Bristol', price: 65, spaces: 5, icon: 'fas fa-camera' },
-                { subject: 'Cooking', location: 'Leeds', price: 55, spaces: 5, icon: 'fas fa-utensils' }
-            ];
-            
-            await lessonsCollection.insertMany(sampleLessons);
-            console.log('Sample lessons inserted');
-        }
-        
-        // Create text index for search functionality
-        await lessonsCollection.createIndex({
-            subject: 'text',
-            location: 'text'
-        });
-        
-    } catch (error) {
-        console.error('Error initializing collections:', error);
     }
 }
 
