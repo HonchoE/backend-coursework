@@ -1,0 +1,110 @@
+[
+  {
+    "subject": "Mathematics",
+    "location": "London",
+    "price": 50,
+    "spaces": 5,
+    "icon": "fas fa-calculator",
+    "image": "/images/mathematics.jpg",
+    "description": "Master fundamental and advanced mathematical concepts including algebra, geometry, and calculus. Perfect for students looking to excel in their mathematics studies."
+  },
+  {
+    "subject": "English",
+    "location": "Manchester",
+    "price": 45,
+    "spaces": 5,
+    "icon": "fas fa-book",
+    "image": "/images/english.jpg",
+    "description": "Improve your reading, writing, and communication skills. Learn grammar, literature analysis, and creative writing techniques from experienced tutors."
+  },
+  {
+    "subject": "Science",
+    "location": "Birmingham",
+    "price": 55,
+    "spaces": 5,
+    "icon": "fas fa-flask",
+    "image": "/images/science.jpg",
+    "description": "Explore the wonders of physics, chemistry, and biology through hands-on experiments and interactive learning sessions."
+  },
+  {
+    "subject": "Art",
+    "location": "London",
+    "price": 40,
+    "spaces": 5,
+    "icon": "fas fa-palette",
+    "image": "/images/art.jpg",
+    "description": "Unleash your creativity with painting, drawing, and sculpture. Develop your artistic skills and express yourself through various mediums."
+  },
+  {
+    "subject": "Music",
+    "location": "Liverpool",
+    "price": 60,
+    "spaces": 5,
+    "icon": "fas fa-music",
+    "image": "/images/music.jpg",
+    "description": "Learn to play instruments, read music notation, and understand music theory. Suitable for beginners and intermediate students."
+  },
+  {
+    "subject": "Sports",
+    "location": "Leeds",
+    "price": 35,
+    "spaces": 5,
+    "icon": "fas fa-futbol",
+    "image": "/images/sports.jpg",
+    "description": "Stay active and healthy with various sports activities including football, basketball, and athletics. Build teamwork and physical fitness."
+  },
+  {
+    "subject": "Drama",
+    "location": "London",
+    "price": 50,
+    "spaces": 5,
+    "icon": "fas fa-theater-masks",
+    "image": "/images/drama.jpg",
+    "description": "Develop confidence and public speaking skills through theatrical performances and acting exercises. Perfect for aspiring actors and performers."
+  },
+  {
+    "subject": "Dance",
+    "location": "Manchester",
+    "price": 45,
+    "spaces": 5,
+    "icon": "fas fa-person-dancing",
+    "image": "/images/dance.jpg",
+    "description": "Learn various dance styles from ballet to hip-hop. Improve coordination, flexibility, and rhythm while having fun."
+  },
+  {
+    "subject": "Coding",
+    "location": "Birmingham",
+    "price": 70,
+    "spaces": 5,
+    "icon": "fas fa-code",
+    "image": "/images/coding.jpg",
+    "description": "Learn programming fundamentals and build your own projects. Cover HTML, CSS, JavaScript, and introduction to web development."
+  },
+  {
+    "subject": "Chess",
+    "location": "London",
+    "price": 30,
+    "spaces": 5,
+    "icon": "fas fa-chess",
+    "image": "/images/chess.jpg",
+    "description": "Develop strategic thinking and problem-solving skills through chess. Learn openings, tactics, and endgame strategies from beginner to advanced levels."
+  },
+  {
+    "subject": "Photography",
+    "location": "Bristol",
+    "price": 65,
+    "spaces": 5,
+    "icon": "fas fa-camera",
+    "image": "/images/photography.jpg",
+    "description": "Master the art of photography including composition, lighting, and photo editing. Learn to capture stunning images with digital cameras."
+  },
+  {
+    "subject": "Cooking",
+    "location": "Leeds",
+    "price": 55,
+    "spaces": 5,
+    "icon": "fas fa-utensils",
+    "image": "/images/cooking.jpg",
+    "description": "Learn to prepare delicious and healthy meals. Master basic cooking techniques, kitchen safety, and recipe creation."
+  }
+]
