@@ -2,19 +2,29 @@ require('dotenv').config();
 const express = require('express');
 const { MongoClient, ObjectId } = require('mongodb');
 const path = require('path');
+const fs = require('fs');
 const cors = require('cors');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const IMAGES_DIR = path.join(__dirname, 'images');
 
 // MongoDB Connection String - Replace with your MongoDB Atlas connection string
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb+srv://<username>:<password>@cluster0.xxxxx.mongodb.net/<dbname>?retryWrites=true&w=majority';
 const DB_NAME = 'afterschool';
 
+app.set('trust proxy', 1);
+
 // Middleware
 app.use(cors());
 app.use(express.json());
-app.use('/images', express.static(path.join(__dirname, 'images')));
+
+// Image serving with caching
+app.use('/images', (req, res, next) => {
+    res.setHeader('Cache-Control', 'public, max-age=86400'); // Cache for 24 hours
+    next();
+}, express.static(IMAGES_DIR));
+
 app.use(express.static('public'));
 
 // Logger middleware
@@ -40,6 +50,63 @@ async function connectDB() {
     }
 }
 
+function resolveBaseUrl(req) {
+    if (process.env.BASE_URL) {
+        return process.env.BASE_URL.replace(/\/$/, '');
+    }
+
+    const protocol = req.protocol;
+    const host = req.get('host');
+
+    return `${protocol}://${host}`;
+}
+
+function getPlaceholderImage(subject) {
+    const label = encodeURIComponent(subject || 'Lesson');
+    return `https://via.placeholder.com/400x250.png?text=${label}`;
+}
+
+function buildImageUrl(req, lesson) {
+    if (!lesson) {
+        return getPlaceholderImage();
+    }
+
+    const imagePath = lesson.image;
+
+    if (!imagePath) {
+        return getPlaceholderImage(lesson.subject);
+    }
+
+    if (/^https?:\/\//i.test(imagePath)) {
+        return imagePath;
+    }
+
+    const normalizedPath = imagePath.replace(/^\/+/, '');
+    const diskPath = path.join(__dirname, normalizedPath);
+
+    if (!fs.existsSync(diskPath)) {
+        return getPlaceholderImage(lesson.subject);
+    }
+
+    const baseUrl = resolveBaseUrl(req);
+    return `${baseUrl}/${normalizedPath.replace(/\\/g, '/')}`;
+}
+
+function formatLesson(lesson, req) {
+    if (!lesson) {
+        return lesson;
+    }
+
+    return {
+        ...lesson,
+        imageUrl: buildImageUrl(req, lesson)
+    };
+}
+
+function formatLessons(lessons, req) {
+    return lessons.map((lesson) => formatLesson(lesson, req));
+}
+
 // Routes
 
 // Root route
@@ -48,23 +115,24 @@ app.get('/', (req, res) => {
         message: 'After School Classes API',
         version: '1.0.0',
         endpoints: {
-            'GET /api/lessons': 'Get all lessons',
-            'GET /api/lessons/search?q=query': 'Search lessons',
-            'GET /api/lessons/:id': 'Get lesson by ID',
-            'POST /api/lessons': 'Create new lesson',
-            'PUT /api/lessons/:id': 'Update lesson',
-            'DELETE /api/lessons/:id': 'Delete lesson',
-            'POST /api/orders': 'Create new order',
-            'GET /api/orders': 'Get all orders'
+            'GET /lessons': 'Get all lessons',
+            'GET /lessons/search?q=query': 'Search lessons',
+            'GET /lessons/:id': 'Get lesson by ID',
+            'POST /lessons': 'Create new lesson',
+            'PUT /lessons/:id': 'Update lesson',
+            'DELETE /lessons/:id': 'Delete lesson',
+            'POST /orders': 'Create new order',
+            'GET /orders': 'Get all orders',
+            'GET /images': 'List lesson images'
         }
     });
 });
 
 // GET all lessons
-app.get('/api/lessons', async (req, res) => {
+app.get('/lessons', async (req, res) => {
     try {
         const lessons = await db.collection('lessons').find({}).toArray();
-        res.json(lessons);
+        res.json(formatLessons(lessons, req));
     } catch (error) {
         console.error('Error fetching lessons:', error);
         res.status(500).json({ error: 'Failed to fetch lessons' });
@@ -72,13 +140,13 @@ app.get('/api/lessons', async (req, res) => {
 });
 
 // GET lesson by ID
-app.get('/api/lessons/:id', async (req, res) => {
+app.get('/lessons/:id', async (req, res) => {
     try {
         const lesson = await db.collection('lessons').findOne({ _id: new ObjectId(req.params.id) });
         if (!lesson) {
             return res.status(404).json({ error: 'Lesson not found' });
         }
-        res.json(lesson);
+        res.json(formatLesson(lesson, req));
     } catch (error) {
         console.error('Error fetching lesson:', error);
         res.status(500).json({ error: 'Failed to fetch lesson' });
@@ -86,10 +154,14 @@ app.get('/api/lessons/:id', async (req, res) => {
 });
 
 // Search lessons (full-text search)
-app.get('/api/lessons/search/:query', async (req, res) => {
+app.get('/lessons/search', async (req, res) => {
     try {
-        const searchQuery = req.params.query;
-        
+        const searchQuery = (req.query.q || '').trim();
+
+        if (!searchQuery) {
+            return res.status(400).json({ error: 'Missing search query' });
+        }
+
         // Use MongoDB text search
         const lessons = await db.collection('lessons').find({
             $text: { $search: searchQuery }
@@ -105,10 +177,10 @@ app.get('/api/lessons/search/:query', async (req, res) => {
                 ]
             }).toArray();
             
-            return res.json(regexResults);
+            return res.json(formatLessons(regexResults, req));
         }
         
-        res.json(lessons);
+        res.json(formatLessons(lessons, req));
     } catch (error) {
         console.error('Error searching lessons:', error);
         res.status(500).json({ error: 'Failed to search lessons' });
@@ -116,11 +188,12 @@ app.get('/api/lessons/search/:query', async (req, res) => {
 });
 
 // POST create new lesson
-app.post('/api/lessons', async (req, res) => {
+app.post('/lessons', async (req, res) => {
     try {
         const lesson = req.body;
         const result = await db.collection('lessons').insertOne(lesson);
-        res.status(201).json({ ...lesson, _id: result.insertedId });
+        const insertedLesson = { ...lesson, _id: result.insertedId };
+        res.status(201).json(formatLesson(insertedLesson, req));
     } catch (error) {
         console.error('Error creating lesson:', error);
         res.status(500).json({ error: 'Failed to create lesson' });
@@ -128,9 +201,9 @@ app.post('/api/lessons', async (req, res) => {
 });
 
 // PUT update lesson
-app.put('/api/lessons/:id', async (req, res) => {
+app.put('/lessons/:id', async (req, res) => {
     try {
-        const { _id, ...updateData } = req.body;
+        const { _id, imageUrl, ...updateData } = req.body;
         const result = await db.collection('lessons').updateOne(
             { _id: new ObjectId(req.params.id) },
             { $set: updateData }
@@ -148,7 +221,7 @@ app.put('/api/lessons/:id', async (req, res) => {
 });
 
 // DELETE lesson
-app.delete('/api/lessons/:id', async (req, res) => {
+app.delete('/lessons/:id', async (req, res) => {
     try {
         const result = await db.collection('lessons').deleteOne({ _id: new ObjectId(req.params.id) });
         
@@ -164,7 +237,7 @@ app.delete('/api/lessons/:id', async (req, res) => {
 });
 
 // POST create new order
-app.post('/api/orders', async (req, res) => {
+app.post('/orders', async (req, res) => {
     try {
         const order = {
             ...req.body,
@@ -183,7 +256,7 @@ app.post('/api/orders', async (req, res) => {
 });
 
 // GET all orders
-app.get('/api/orders', async (req, res) => {
+app.get('/orders', async (req, res) => {
     try {
         const orders = await db.collection('orders').find({}).toArray();
         res.json(orders);

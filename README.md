@@ -36,16 +36,14 @@ PORT=3000
 npm run seed
 ```
 
-### 4. Start Server
-Development mode with auto-reload:
+### 4. Start the server: `npm start` (default port 3000)
+5. Access API locally at: `http://localhost:3000`
+6. Production API: `https://emma-backend-coursework.onrender.com`
 ```bash
 npm run dev
 ```
 
 Production mode:
-```bash
-npm start
-```
 
 ## Documentation
 - See `SETUP.md` for detailed setup instructions
@@ -58,7 +56,7 @@ express-app/
 ├── server.js           # Main server file
 ├── seed.js             # Database seeding script
 ├── lessons.json        # Lesson data
-├── images/             # Static images directory
+├── images/             # Images served from `/images` directory (ensure files are uploaded in deployment environment)
 ├── .env.example        # Environment variables template
 └── package.json        # Dependencies and scripts
 ```
@@ -68,7 +66,7 @@ express-app/
 ### Lessons
 - `GET /api/lessons` - Get all lessons
 - `GET /api/lessons/:id` - Get lesson by ID
-- `GET /api/lessons/search/:query` - Search lessons
+- `GET /api/lessons/search?q=query` - Search lessons
 - `POST /api/lessons` - Create new lesson
 - `PUT /api/lessons/:id` - Update lesson
 - `DELETE /api/lessons/:id` - Delete lesson
